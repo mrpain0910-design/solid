@@ -127,6 +127,8 @@ def use_tamil():
     st.session_state.lang = "தமிழ்"
 
 LANG_CSS = """<style>
+.st-key-langbar [data-testid="stElementContainer"],.st-key-langbar [data-testid="stSelectbox"],.st-key-langbar .stButton{width:100%!important}
+.st-key-langbar div[data-baseweb="select"]>div,.st-key-langbar button{width:100%!important;height:48px!important;box-sizing:border-box}
 .st-key-langbar [data-testid="stHorizontalBlock"]{flex-wrap:nowrap}
 .st-key-langbar [data-testid="stColumn"]{min-width:0}
 .st-key-langbar div[data-baseweb="select"]>div,.st-key-langbar button{background:#0a1a3d!important;color:#fff!important;border:1px solid #2b4274!important;border-radius:999px!important;min-height:42px}
@@ -150,7 +152,6 @@ def sidebar():
         with st.container(key="langbar"):
             lang = st.selectbox("Language", LANGUAGES, key="lang", format_func=lambda x: "🌐 " + x, label_visibility="collapsed")
             st.button("தமிழ்", on_click=use_tamil, use_container_width=True)
-        doctors.sidebar_map()
     now = datetime.now(ZoneInfo("Asia/Kolkata"))
     today = load_today()
     face = "👤"
@@ -182,7 +183,7 @@ def dashboard(df, ta, skin_info):
 .foot em{margin-left:auto;font-family:'Dancing Script','Segoe Script',cursive;font-size:18px}
 .foot{justify-content:space-between}
 @media(min-width:601px){.st-key-bottom [data-testid="stHorizontalBlock"]{flex-wrap:nowrap}.st-key-bottom [data-testid="stColumn"]{min-width:0}.foot{flex-wrap:nowrap;white-space:nowrap}}
-@media(min-width:601px) and (max-width:1100px){.st-key-bottom,.foot{width:1080px!important;max-width:none!important;zoom:.8}}
+@media(min-width:601px) and (max-width:1100px){.st-key-bottom,.foot{width:100%!important;zoom:.8}}
 @media(min-width:601px) and (max-width:900px){.st-key-bottom,.foot{zoom:.68}}
 @media(min-width:601px) and (max-width:760px){.st-key-bottom,.foot{zoom:.61}}
 @media(max-width:600px){.st-key-bottom [data-testid="stHorizontalBlock"]{flex-wrap:wrap}.st-key-bottom [data-testid="stColumn"]{min-width:100%}.foot{justify-content:center}.foot em{margin:0;text-align:center}}

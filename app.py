@@ -292,7 +292,7 @@ if page == "Dashboard":
     dashboard.dashboard(load_history(), is_ta, SKIN_KB)
 
 elif page == "Settings":
-    st.caption("Change your location in the sidebar.")
+    st.caption("Choose your location after a prediction.")
     for name, key, store in [("Symptom ML", "symptom", MODELS), ("Crop CNN", "crop", IMG_MODELS), ("Skin CNN", "skin", IMG_MODELS)]:
         st.write(f"{name}: {'✅' if key in store else '⚠️ missing'}")
 

@@ -36,33 +36,44 @@ AUTO, OTHER = "My current location (auto)", "Other (type below)"
 TOWNS = ["Cuddalore", "Manjakuppam, Cuddalore", "Pachayankuppam, Cuddalore", "Nellikuppam", "Panruti",
          "Chidambaram", "Virudhachalam", "Neyveli", "Villupuram", "Puducherry", "Chennai"]
 
-def sidebar_map():
+def ask_location():
+    """Opens the browser's own location prompt."""
+    if "gps" in st.session_state or st.session_state.get("gps_denied"):
+        return
+    data = get_geolocation()  # None until the person answers the prompt
+    if data and "coords" in data:
+        c = data["coords"]
+        st.session_state.gps = (round(c["latitude"], 3), round(c["longitude"], 3))
+        st.caption("📍 Location found")
+    elif data:
+        st.session_state.gps_denied = True
+
+def location_picker():
+    """Pin image and location list. Returns (chosen option, typed town)."""
     with open("assets/pin.png", "rb") as f:
         pin = base64.b64encode(f.read()).decode()
     st.markdown(f"<img src='data:image/png;base64,{pin}' style='height:24px;vertical-align:middle;margin-right:8px'><b>Select location</b>", unsafe_allow_html=True)
-    pick = st.selectbox("Select location", [AUTO, *TOWNS, OTHER], key="pick", label_visibility="collapsed")
+    options = [AUTO, *TOWNS, OTHER]
+    pick = st.selectbox("Select location", options, key="pick", label_visibility="collapsed")
     typed = st.text_input("Town or area", key="typed").strip() if pick == OTHER else ""
-    st.session_state.city = typed or (pick if pick in TOWNS else "Cuddalore, Tamil Nadu")
+    return pick, typed
 
 def find_position():
     """Returns (latitude, longitude, label), or None while we still need the location."""
-    manual = st.text_input("Wrong location? Type your town or area", key="override").strip()
-    pick = st.session_state.get("pick", AUTO)
-    if not manual and pick == AUTO:
+    pick, typed = location_picker()
+    if pick == OTHER and not typed:
+        st.info("Type your town or area above.")
+        return None
+    if pick == AUTO:
+        ask_location()  # the browser prompt appears here
         if "gps" not in st.session_state:
-            if not st.checkbox("📍 Allow location to find doctors near me", key="allow"):
-                return None
-            data = get_geolocation()
-            if data is None:
-                st.info("Choose Allow when your browser asks for location.")
-                return None
-            if "coords" not in data:
-                st.warning("Location was not shared. Type your town above, or pick it in the sidebar.")
-                return None
-            c = data["coords"]
-            st.session_state.gps = (round(c["latitude"], 3), round(c["longitude"], 3))
+            if st.session_state.get("gps_denied"):
+                st.warning("Location is blocked or switched off. Pick your town in the list above.")
+            else:
+                st.info("Turn on your phone's location and tap Allow when the browser asks.")
+            return None
         return (*st.session_state.gps, "your current location")
-    place = manual or st.session_state.city
+    place = typed or pick
     here = locate(f"{place}, India")
     if not here:
         st.warning("Place not found. Try a nearby town name.")
